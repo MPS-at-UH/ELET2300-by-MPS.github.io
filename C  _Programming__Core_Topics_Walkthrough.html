@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>C++ Programming: Core Topics Walkthrough</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic containers */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a5a00;
+      --warning-container: #fdf6dd;
+      --error-container: #fff1f1;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Focus */
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-primary: 3px solid var(--primary);
+      --state-bar-positive: 3px solid var(--positive);
+      --state-bar-error: 3px solid var(--error);
+      --state-bar-warning: 3px solid var(--warning);
+
+      /* Type scale (Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .mono {
+      font-family: var(--font-label);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .header-title {
+      font-size: var(--display-size);
+    }
+    .header-lede {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+    }
+    .progress-summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .progress-track {
+      width: 140px;
+      height: 6px;
+      background-color: var(--surface-container-high);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Two-column tool shell */
+    .tool-shell {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left Rail */
+    .topic-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .rail-section-label {
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .topic-nav-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .topic-nav-btn {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border: 0;
+      border-left: 2px solid transparent;
+      border-radius: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .topic-nav-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .topic-nav-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--indicator);
+    }
+    .topic-nav-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding-top: 2px;
+    }
+    .topic-nav-btn.is-active .topic-nav-num {
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .topic-nav-text {
+      display: grid;
+      gap: 2px;
+    }
+    .topic-nav-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .topic-nav-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+    .topic-nav-btn.is-active .topic-nav-sub {
+      color: var(--on-primary-container);
+    }
+    .topic-nav-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      color: var(--secondary);
+    }
+    .topic-nav-status.is-done {
+      color: var(--tertiary);
+    }
+
+    /* Progress & Controls Tile */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+    .rail-stats {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+    .stat-row:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .stat-val {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 400;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      justify-content: center;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+    .btn-danger-ghost {
+      background-color: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background-color: var(--error-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-positive {
+      background-color: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Main Stage */
+    .topic-stage {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .stage-head {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .stage-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .stage-title {
+      font-size: var(--headline-size);
+    }
+    .stage-summary {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Concept breakdown + interactive layout */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .concept-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .concept-tile.is-highlighted {
+      border-bottom: var(--indicator);
+    }
+    .concept-tile h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .concept-tile p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+    .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.85em;
+      background-color: var(--surface-container-high);
+      padding: 1px 4px;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Sandbox */
+    .sandbox {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sandbox-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .sandbox-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 600;
+    }
+
+    /* Tabs inside sandbox */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Inputs & Form Controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      min-width: 140px;
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      height: 40px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-range {
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Code Display Well */
+    .code-panel {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84375rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: 2px var(--space-xs);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+    }
+    .code-line:hover {
+      background-color: var(--surface-container);
+    }
+    .code-line.is-active {
+      background-color: var(--primary-container);
+      border-left: var(--indicator);
+    }
+    .code-ln {
+      color: var(--on-surface-variant);
+      user-select: none;
+      text-align: right;
+    }
+    .code-txt {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Notifications */
+    .notice {
+      background-color: var(--background);
+      border-left: var(--state-bar-primary);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+    .notice.is-positive { border-left: var(--state-bar-positive); }
+    .notice.is-error { border-left: var(--state-bar-error); }
+    .notice.is-warning { border-left: var(--state-bar-warning); }
+    .notice-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .notice-body {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Timeline Track (Topic 1) */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: var(--space-xs);
+    }
+    .timeline-node {
+      min-height: 56px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      border: var(--rule);
+      border-bottom: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+    }
+    .timeline-node:hover {
+      background-color: var(--surface-container-high);
+    }
+    .timeline-node.is-active {
+      background-color: var(--primary-container);
+      border-bottom: var(--indicator);
+    }
+    .timeline-year {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .timeline-tag {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Splits */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    /* Tables */
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      background-color: var(--background);
+    }
+    .carbon-table th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+    }
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .carbon-table tr.is-selected {
+      background-color: var(--primary-container);
+    }
+    .num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Memory Visualizer (Topic 4) */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: var(--space-sm);
+    }
+    .mem-cell {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      position: relative;
+    }
+    .mem-cell.is-ptr {
+      border-bottom: var(--indicator);
+      background-color: var(--primary-container);
+    }
+    .mem-cell.is-p2 {
+      border-top: 2px solid var(--data-2);
+    }
+    .mem-addr {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .mem-val {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+    .mem-idx {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+    }
+
+    /* STL Pipeline (Topic 6) */
+    .stl-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .stl-node {
+      min-width: 72px;
+      padding: var(--space-sm);
+      background-color: var(--background);
+      border: var(--rule);
+      display: grid;
+      gap: 2px;
+      text-align: center;
+    }
+    .stl-node.is-current {
+      background-color: var(--primary-container);
+      border-bottom: var(--indicator);
+    }
+    .stl-node.is-found {
+      background-color: var(--positive-container);
+      border-bottom: 2px solid var(--positive);
+    }
+    .stl-node.is-swapped {
+      background-color: var(--warning-container);
+      border-bottom: 2px solid var(--warning);
+    }
+
+    /* Concept Check Box */
+    .quiz-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--rule);
+      border-left: 2px solid transparent;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .quiz-option:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quiz-option.is-correct {
+      background-color: var(--positive-container);
+      border-left: var(--state-bar-positive);
+    }
+    .quiz-option.is-wrong {
+      background-color: var(--error-container);
+      border-left: var(--state-bar-error);
+    }
+
+    /* Step Footer Navigation */
+    .step-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    /* Sources Footer */
+    .sources-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .sources-footer p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      max-width: 85ch;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 880px) {
+      .tool-shell {
+        grid-template-columns: 1fr;
+      }
+      .topic-nav-list {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .sandbox, .quiz-panel {
+        padding: var(--space-md);
+      }
+      .topic-nav-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="site-header">
+      <div class="header-meta-row">
+        <span class="label">C++ Core Architecture · 6-Part Interactive Walkthrough</span>
+        <div class="progress-summary">
+          <span class="label" id="header-progress-text">0 / 6 Topics Reviewed</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="header-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+      <h1 class="headline header-title">C++ Programming: <strong>Main Topics Interactive Walkthrough</strong></h1>
+      <p class="header-lede">Work through the six foundational pillars of C++—from compilation structure and static typing to pointers, object-oriented design, and the Standard Template Library—using live visual models.</p>
+    </header>
+
+    <div class="tool-shell">
+      <nav class="topic-rail" aria-label="C++ Main Topics">
+        <div class="label rail-section-label">Walkthrough Sequence</div>
+        <div class="topic-nav-list" id="topic-nav-list"></div>
+
+        <div class="layer rail-stats">
+          <span class="label">Session Progress</span>
+          <div class="stat-row">
+            <span class="field-label">Topics Reviewed</span>
+            <span class="stat-val" id="stat-reviewed">0 / 6</span>
+          </div>
+          <div class="stat-row">
+            <span class="field-label">Concept Checks Passed</span>
+            <span class="stat-val" id="stat-checks">0 / 6</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-compact" id="reset-progress-btn" onclick="handleResetProgress(this)">Reset Progress</button>
+        </div>
+      </nav>
+
+      <main class="topic-stage" id="topic-stage" aria-live="polite"></main>
+    </div>
+
+    <footer class="sources-footer">
+      <span class="label">Sources &amp; Grounding</span>
+      <p>Built from excerpts of Adobe Software Technology Lab ("Introduction to the Standard Template Library"), Wikipedia &amp; Simple English Wikipedia ("C++" history, ISO standardization, philosophy, and compatibility), Codecademy ("C++ Pointers Explained"), Caleb Curry &amp; NxtWave ("Object Oriented Programming in C++"), Programming with Mosh ("C++ Tutorial for Beginners"), and the ELET-2300 Introduction to C++ Programming curriculum.</p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const TOPICS = [
+      {
+        id: 'structure',
+        num: '01',
+        category: 'Foundation & Standards',
+        title: `Program Structure & <strong>Language Evolution</strong>`,
+        summary: `C++ combines direct hardware mapping with zero-overhead abstractions—evolving from Bjarne Stroustrup's 1979 "C with Classes" into ISO-standardized modern releases through C++23 and C++26.`,
+        takeaways: [
+          {
+            label: 'Dual Core Philosophy',
+            heading: 'Hardware Access + Zero Overhead',
+            body: `Unused features never penalize executable speed. User-defined types receive the same performance and language support as built-in C types.`
+          },
+          {
+            label: 'Program Entry Point',
+            heading: 'main() & Status Codes',
+            body: `Every standalone program starts at int main(). Returning 0 signals successful termination to the OS; non-zero values indicate an error.`
+          },
+          {
+            label: 'Modernization Arc',
+            heading: 'From Headers to Modules',
+            body: `Traditional code uses #include <iostream> and std::cout ("character out"). C++23 introduces import std; and std::println().`
+          }
+        ],
+        quiz: {
+          question: `In a standard C++ main() function, what does "return 0;" communicate to the operating system?`,
+          options: [
+            `The program printed zero characters to std::cout`,
+            `The program completed and terminated normally without error`,
+            `The compiler should skip dynamic memory allocation`
+          ],
+          correctIndex: 1,
+          explanation: `Returning 0 tells the operating system the program terminated correctly; any positive or negative non-zero return value indicates an error.`
+        }
+      },
+      {
+        id: 'types',
+        num: '02',
+        category: 'Fundamentals',
+        title: `Variables, Static Types & <strong>Operators</strong>`,
+        summary: `C++ is statically typed: every variable declares a fixed type in memory before execution, governing arithmetic behavior (such as integer truncation) and logical comparisons.`,
+        takeaways: [
+          {
+            label: 'Static Type Discipline',
+            heading: 'Fixed Type Lifetime',
+            body: `Unlike dynamically typed Python or JavaScript, a C++ variable's type (int, double, char, bool, std::string) is checked at compile time and cannot change.`
+          },
+          {
+            label: 'Operator Families',
+            heading: 'Arithmetic, Comparison & Logic',
+            body: `Perform math (+, -, *, /), compare values (==, !=, <, >, <=, >=), and combine Boolean conditions with && (AND), || (OR), and ! (NOT).`
+          },
+          {
+            label: 'Division Semantics',
+            heading: 'Integer vs Floating-Point Math',
+            body: `Dividing two int values (such as 5 / 10) truncates the fractional remainder to 0, whereas double operands preserve decimal precision (0.5).`
+          }
+        ],
+        quiz: {
+          question: `Given "int a = 5; int b = 10;", what value does the expression (a / b) evaluate to in C++?`,
+          options: [
+            `0.5 as a floating-point number`,
+            `0 because integer division truncates the fractional part`,
+            `A compile-time type error`
+          ],
+          correctIndex: 1,
+          explanation: `When both operands are integers (int), C++ performs integer division and drops the fractional remainder, producing 0.`
+        }
+      },
+      {
+        id: 'control',
+        num: '03',
+        category: 'Execution & Modularity',
+        title: `Control Flow, Functions & <strong>Variable Scope</strong>`,
+        summary: `Programs branch with conditionals, repeat work with loops, and organize logic into modular functions where local parameters and global variables occupy distinct lifetimes.`,
+        takeaways: [
+          {
+            label: 'Branching & Iteration',
+            heading: 'if / switch and for / while',
+            body: `Conditional statements select execution paths, while for, while, and do-while loops repeat blocks until a Boolean condition becomes false.`
+          },
+          {
+            label: 'Modular Functions',
+            heading: 'Parameters & Return Values',
+            body: `Breaking complex problems into functions isolates tasks, accepts typed inputs (arguments), and returns computed values to the caller.`
+          },
+          {
+            label: 'Scope Boundaries',
+            heading: 'Local vs Global Visibility',
+            body: `Variables declared inside a function or loop block are local to that stack frame and disappear on return; globals persist across the file.`
+          }
+        ],
+        quiz: {
+          question: `What happens to a local variable declared inside a helper function once that function finishes returning a value?`,
+          options: [
+            `It remains globally accessible to main() for the rest of the run`,
+            `It goes out of scope and its local stack frame is released`,
+            `It automatically converts into a static pointer`
+          ],
+          correctIndex: 1,
+          explanation: `Local variables exist only within the scope of their defining function or block; returning ends that local frame.`
+        }
+      },
+      {
+        id: 'pointers',
+        num: '04',
+        category: 'Direct Memory Access',
+        title: `Memory Addresses, Arrays & <strong>Pointers</strong>`,
+        summary: `Pointers store memory addresses rather than values—occupying 4 bytes on 32-bit systems or 8 bytes on 64-bit—enabling typed pointer arithmetic, array traversal, and pass-by-address.`,
+        takeaways: [
+          {
+            label: 'Address & Dereference',
+            heading: '& Gets Address, * Accesses Value',
+            body: `In a declaration (int* ptr), * marks a pointer type. On an existing variable, &num fetches its address, and *ptr reads or modifies the target.`
+          },
+          {
+            label: 'Safety States',
+            heading: 'nullptr vs Wild & Dangling',
+            body: `Uninitialized wild pointers and freed dangling pointers risk crashes or security flaws. Modern C++ initializes empty pointers to nullptr and prefers std::vector over raw new/delete.`
+          },
+          {
+            label: 'Typed Arithmetic',
+            heading: 'Steps by Element Size',
+            body: `An array name decays to &arr[0]. Incrementing ptr++ on an int* advances by sizeof(int) (4 bytes), and p2 - p1 returns the element count between them.`
+          }
+        ],
+        quiz: {
+          question: `If an int occupies 4 bytes and int* ptr points to arr[0] at address 0x1000, what address does ptr + 2 point to?`,
+          options: [
+            `0x1002 (2 bytes forward)`,
+            `0x1008 (2 × 4 = 8 bytes forward)`,
+            `0x1010 (16 bytes forward)`
+          ],
+          correctIndex: 1,
+          explanation: `Pointer arithmetic scales by the size of the pointed-to type: adding 2 to an int* advances by 2 × 4 bytes = 8 bytes.`
+        }
+      },
+      {
+        id: 'oop',
+        num: '05',
+        category: 'Object-Oriented Design',
+        title: `Classes, Objects & <strong>The Four Pillars</strong>`,
+        summary: `C++ extends C with classes—blueprints bundling data members and member functions—to organize large systems through Abstraction, Encapsulation, Inheritance, and Polymorphism.`,
+        takeaways: [
+          {
+            label: 'Class vs Instance',
+            heading: 'Blueprint & Object Lifecycle',
+            body: `A class defines structure and behavior; instantiating it creates an object. Constructors initialize data members; destructors clean up resources.`
+          },
+          {
+            label: 'Encapsulation & Abstraction',
+            heading: 'Private State, Public Interface',
+            body: `Access specifiers (private, protected, public) hide internal details and prevent unauthorized data corruption by enforcing controlled public methods.`
+          },
+          {
+            label: 'Inheritance & Polymorphism',
+            heading: 'Reuse & Many Forms',
+            body: `Derived classes inherit base members. Polymorphism operates at compile time (function/operator overloading) and run time (virtual functions).`
+          }
+        ],
+        quiz: {
+          question: `How does C++ achieve run-time polymorphism through a base-class pointer or reference?`,
+          options: [
+            `By declaring member functions as virtual so derived overrides bind dynamically`,
+            `By making all data members public inside the base class`,
+            `By converting classes into C-style void* pointers`
+          ],
+          correctIndex: 0,
+          explanation: `Virtual functions allow dynamic binding at run time so the overridden method matching the actual derived object executes.`
+        }
+      },
+      {
+        id: 'stl',
+        num: '06',
+        category: 'Generic Programming',
+        title: `The Standard Template Library & <strong>Concepts</strong>`,
+        summary: `Proposed by Alexander Stepanov and Meng Lee in 1994, the STL decouples generic containers from algorithms using iterators—governed by conceptual type requirements.`,
+        takeaways: [
+          {
+            label: 'Decoupled Architecture',
+            heading: 'Containers + Iterators + Algorithms',
+            body: `Containers (vector, list, deque, set, map) store objects; algorithms (find, reverse, count) operate across any [first, last) iterator range.`
+          },
+          {
+            label: 'Concepts & Modeling',
+            heading: 'Type Requirements as Contracts',
+            body: `Algorithms like find require an InputIterator supporting !=, ++, and *first. Pointer int* models InputIterator; plain int cannot be dereferenced.`
+          },
+          {
+            label: 'Supporting Pillars',
+            heading: 'Utilities, Allocators & Functors',
+            body: `Utilities (Assignable), low-level Allocators, and Functors (UnaryFunction, BinaryFunction) allow abstraction over both data types and operations.`
+          }
+        ],
+        quiz: {
+          question: `Why can the STL find() algorithm operate seamlessly on std::vector, std::list, and raw C arrays?`,
+          options: [
+            `Because every STL container inherits from a single virtual Container base class`,
+            `Because find() is a template parameterized by iterators that satisfy the InputIterator concept`,
+            `Because the STL automatically copies every container into a vector before searching`
+          ],
+          correctIndex: 1,
+          explanation: `Iterators decouple algorithms from containers: any type modeling the InputIterator requirements (!=, ++, *) can be passed to find().`
+        }
+      }
+    ];
+
+    const MILESTONES = [
+      { year: '1979', std: 'Precursor', name: 'C with Classes', desc: `Bjarne Stroustrup begins extending the Cpre compiler at Bell Labs with classes, derived classes, strong typing, inlining, and default arguments.` },
+      { year: '1985', std: '1st Edition', name: 'C++ Release 1.0', desc: `Renamed C++ (after C's ++ increment operator, suggested by Rick Mascitti). Adds virtual functions, operator overloading, references, const, new/delete, and Cfront.` },
+      { year: '1998', std: 'ISO 14882:1998', name: 'C++98 (First ISO)', desc: `First official ISO standard. Roughly half of the specification standardizes the C++ Standard Library, integrating Stepanov & Lee's STL.` },
+      { year: '2011', std: 'ISO 14882:2011', name: 'C++11 (C++0x)', desc: `Major modernization adding move semantics, smart pointers, type inference, expanded standard library facilities, and C99 compatibility updates.` },
+      { year: '2017', std: 'ISO 14882:2017', name: 'C++17 (C++1z)', desc: `Integrates standard filesystem library, parallel STL algorithms, std::byte, and prepares foundation for modern C++ Core Guidelines.` },
+      { year: '2020', std: 'ISO 14882:2020', name: 'C++20 (C++2a)', desc: `Introduces language-level Concepts, Ranges, Coroutines, Modules, and std::span—formalizing STL concept contracts directly in C++.` },
+      { year: '2023', std: 'ISO 14882:2024', name: 'C++23 (C++2b)', desc: `Adds standard library modules (import std; and std.compat) and std::println(), simplifying output compared to traditional streams.` },
+      { year: '2026', std: 'N5032 / Draft', name: 'C++26 (C++2c)', desc: `Delivers major memory safety improvements by recompiling existing code—reducing production fleet segfault rates by 30% in large-scale deployments.` }
+    ];
+
+    const CODE_VERSIONS = {
+      classic: [
+        { code: `#include <iostream>`, note: `Preprocessor directive importing the standard input/output stream header from the library.` },
+        { code: ``, note: `Blank line separating header imports from program entry point.` },
+        { code: `int main() {`, note: `Program entry point called by the operating system; returns an int status code.` },
+        { code: `    std::cout << "Hello, world!\\n";`, note: `Uses std::cout ("character out") and insertion operator << to write text to standard output.` },
+        { code: `    return 0;`, note: `Signals normal, error-free termination back to the operating system.` },
+        { code: `}`, note: `Closes the main() function block scope.` }
+      ],
+      modern: [
+        { code: `import std;`, note: `C++23 named standard library module—replaces multiple traditional #include header files.` },
+        { code: ``, note: `Blank line separating module import from main().` },
+        { code: `int main() {`, note: `Same standard entry point; implicitly returns 0 if execution reaches the closing brace.` },
+        { code: `    std::println("Hello, world!");`, note: `C++23 formatted output function—concise, type-safe alternative to stream << chains.` },
+        { code: `}`, note: `Closes main() and implicitly returns 0 to the OS.` }
+      ]
+    };
+
+    const APP_STATE = {
+      activeTopicIndex: 0,
+      reviewedTopics: {},
+      passedChecks: {},
+      selectedQuizChoices: {},
+      // Topic 1 state
+      milestoneIdx: 2,
+      codeStyle: 'classic',
+      selectedCodeLine: 3,
+      // Topic 2 state
+      typeA: 'int',
+      valA: 5,
+      op: '/',
+      typeB: 'int',
+      valB: 10,
+      // Topic 3 state
+      flowMode: 'for',
+      loopLimit: 4,
+      flowStep: 0,
+      // Topic 4 state
+      archBits: 64,
+      arrVals: [10, 20, 30, 40],
+      ptrIndex: 0,
+      p2Index: 3,
+      isNullPtr: false,
+      memMode: 'raw',
+      // Topic 5 state
+      oopTab: 'encap',
+      carBrand: 'Toyota',
+      carYear: 2022,
+      oopLog: { text: `Car myCar("Toyota", 2022); constructed via public constructor.`, status: 'positive' },
+      polyDerived: 'ElectricCar',
+      // Topic 6 state
+      stlContainer: 'vector',
+      stlAlgo: 'find',
+      stlTarget: 17,
+      stlStep: 0,
+      stlValues: [7, 10, 17, 24, 31],
+      stlConceptCandidate: 'int_ptr'
+    };
+
+    let autoRunTimer = null;
+
+    function stopAutoRun() {
+      if (autoRunTimer !== null) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+      }
+    }
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            activeTopicIndex: APP_STATE.activeTopicIndex,
+            reviewedTopics: APP_STATE.reviewedTopics,
+            passedChecks: APP_STATE.passedChecks,
+            selectedQuizChoices: APP_STATE.selectedQuizChoices,
+            milestoneIdx: APP_STATE.milestoneIdx,
+            codeStyle: APP_STATE.codeStyle,
+            archBits: APP_STATE.archBits,
+            stlContainer: APP_STATE.stlContainer,
+            stlAlgo: APP_STATE.stlAlgo
+          });
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateProgressUI() {
+      const reviewedCount = Object.keys(APP_STATE.reviewedTopics).filter((k) => APP_STATE.reviewedTopics[k]).length;
+      const passedCount = Object.keys(APP_STATE.passedChecks).filter((k) => APP_STATE.passedChecks[k]).length;
+      const pct = Math.round((reviewedCount / TOPICS.length) * 100);
+
+      const headerText = document.getElementById('header-progress-text');
+      const headerFill = document.getElementById('header-progress-fill');
+      const statReviewed = document.getElementById('stat-reviewed');
+      const statChecks = document.getElementById('stat-checks');
+
+      if (headerText) headerText.textContent = `${reviewedCount} / ${TOPICS.length} Topics Reviewed`;
+      if (headerFill) headerFill.style.width = `${pct}%`;
+      if (statReviewed) statReviewed.textContent = `${reviewedCount} / ${TOPICS.length}`;
+      if (statChecks) statChecks.textContent = `${passedCount} / ${TOPICS.length}`;
+    }
+
+    function renderTopicNav() {
+      const navList = document.getElementById('topic-nav-list');
+      if (!navList) return;
+
+      navList.innerHTML = TOPICS.map((t, idx) => {
+        const isActive = idx === APP_STATE.activeTopicIndex;
+        const isDone = Boolean(APP_STATE.reviewedTopics[t.id]);
+        const plainTitle = t.title.replace(/<\/?strong>/g, '');
+        return `
+          <button
+            type="button"
+            class="topic-nav-btn ${isActive ? 'is-active' : ''}"
+            onclick="selectTopic(${idx})"
+            aria-current="${isActive ? 'step' : 'false'}"
+          >
+            <span class="topic-nav-num">${t.num}</span>
+            <span class="topic-nav-text">
+              <span class="topic-nav-title">${plainTitle}</span>
+              <span class="topic-nav-sub">${t.category}</span>
+            </span>
+            <span class="topic-nav-status ${isDone ? 'is-done' : ''}" aria-label="${isDone ? 'Reviewed' : 'Not yet reviewed'}">
+              ${isDone
+                ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2"/></svg>`
+                : `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/></svg>`
+              }
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTopic(idx) {
+      if (idx < 0 || idx >= TOPICS.length) return;
+      stopAutoRun();
+      APP_STATE.activeTopicIndex = idx;
+      renderAll();
+      saveState();
+    }
+
+    function toggleReviewed(topicId) {
+      APP_STATE.reviewedTopics[topicId] = !APP_STATE.reviewedTopics[topicId];
+      renderAll();
+      saveState();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirm Reset?`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reset Progress`;
+      APP_STATE.reviewedTopics = {};
+      APP_STATE.passedChecks = {};
+      APP_STATE.selectedQuizChoices = {};
+      APP_STATE.activeTopicIndex = 0;
+      renderAll();
+      saveState();
+    }
+
+    function answerQuiz(topicId, optionIdx) {
+      const topic = TOPICS.find((t) => t.id === topicId);
+      if (!topic) return;
+      APP_STATE.selectedQuizChoices[topicId] = optionIdx;
+      const isCorrect = optionIdx === topic.quiz.correctIndex;
+      APP_STATE.passedChecks[topicId] = isCorrect;
+      if (isCorrect) {
+        APP_STATE.reviewedTopics[topicId] = true;
+      }
+      renderAll();
+      saveState();
+    }
+
+    /* ---------------- TOPIC 1 INTERACTIONS ---------------- */
+    function selectMilestone(idx) {
+      APP_STATE.milestoneIdx = idx;
+      renderTopicStage();
+      saveState();
+    }
+    function setCodeStyle(style) {
+      APP_STATE.codeStyle = style;
+      APP_STATE.selectedCodeLine = style === 'classic' ? 3 : 3;
+      renderTopicStage();
+      saveState();
+    }
+    function selectCodeLine(idx) {
+      APP_STATE.selectedCodeLine = idx;
+      renderTopicStage();
+    }
+
+    function renderTopic1Sandbox() {
+      const m = MILESTONES[APP_STATE.milestoneIdx] || MILESTONES[0];
+      const lines = CODE_VERSIONS[APP_STATE.codeStyle] || CODE_VERSIONS.classic;
+      const activeLine = lines[APP_STATE.selectedCodeLine] || lines[0];
+
+      return `
+        <section class="sandbox" aria-label="C++ Evolution and Program Anatomy Explorer">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 01 · Standards &amp; Entry Point</span>
+              <h3 class="sandbox-title">Scrub C++ Standardization (1979–2026) &amp; Inspect main()</h3>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-compact ${APP_STATE.codeStyle === 'classic' ? 'btn-primary' : 'btn-secondary'}" onclick="setCodeStyle('classic')">Classic (#include)</button>
+              <button type="button" class="btn btn-compact ${APP_STATE.codeStyle === 'modern' ? 'btn-primary' : 'btn-secondary'}" onclick="setCodeStyle('modern')">C++23 (import std)</button>
+            </div>
+          </div>
+
+          <div class="timeline-strip" role="group" aria-label="C++ Release Milestones">
+            ${MILESTONES.map((item, i) => `
+              <button type="button" class="timeline-node ${i === APP_STATE.milestoneIdx ? 'is-active' : ''}" onclick="selectMilestone(${i})">
+                <span class="timeline-year">${item.year}</span>
+                <span class="timeline-tag">${item.name.split(' ')[0]}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="split-2">
+            <div class="notice">
+              <span class="label">${m.year} · ${m.std}</span>
+              <span class="notice-title">${m.name}</span>
+              <span class="notice-body">${m.desc}</span>
+            </div>
+
+            <div>
+              <div class="code-panel" role="region" aria-label="Interactive C++ Hello World Code">
+                ${lines.map((ln, idx) => `
+                  <div class="code-line ${idx === APP_STATE.selectedCodeLine ? 'is-active' : ''}" onclick="selectCodeLine(${idx})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCodeLine(${idx});}">
+                    <span class="code-ln">${idx + 1}</span>
+                    <span class="code-txt">${ln.code ? escapeHtml(ln.code) : '&nbsp;'}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="notice" style="margin-top: var(--space-sm);">
+                <span class="label">Line ${APP_STATE.selectedCodeLine + 1} Anatomy</span>
+                <span class="notice-body">${activeLine.note}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- TOPIC 2 INTERACTIONS ---------------- */
+    function renderTopic2Output() {
+      const litA = formatTypedLiteral(APP_STATE.typeA, APP_STATE.valA);
+      const litB = formatTypedLiteral(APP_STATE.typeB, APP_STATE.valB);
+      const evalRes = evaluateCppExpr();
+      return `
+        <div class="code-panel">
+          <div class="code-line"><span class="code-ln">1</span><span class="code-txt">${APP_STATE.typeA} a = ${litA};</span></div>
+          <div class="code-line"><span class="code-ln">2</span><span class="code-txt">${APP_STATE.typeB} b = ${litB};</span></div>
+          <div class="code-line is-active"><span class="code-ln">3</span><span class="code-txt">${evalRes.resultType} result = a ${escapeHtml(APP_STATE.op)} b;</span></div>
+        </div>
+
+        <div class="layer" style="background-color: var(--background); border: var(--rule); display: grid; gap: var(--space-sm);">
+          <div class="header-meta-row">
+            <div>
+              <span class="label">Evaluated Value</span>
+              <div class="mono" style="font-size: 1.75rem; font-weight: 300;">${escapeHtml(evalRes.resultVal)}</div>
+            </div>
+            <span class="tag">${evalRes.resultType}</span>
+          </div>
+          <div class="notice ${evalRes.status === 'error' ? 'is-error' : 'is-positive'}">
+            <span class="notice-body">${evalRes.note}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyTypePreset(typeA, valA, op, typeB, valB) {
+      APP_STATE.typeA = typeA;
+      APP_STATE.valA = valA;
+      APP_STATE.op = op;
+      APP_STATE.typeB = typeB;
+      APP_STATE.valB = valB;
+      renderTopicStage();
+    }
+
+    function updateTypeExpr(field, value) {
+      if (field === 'typeA') APP_STATE.typeA = value;
+      if (field === 'valA') APP_STATE.valA = Number(value);
+      if (field === 'op') APP_STATE.op = value;
+      if (field === 'typeB') APP_STATE.typeB = value;
+      if (field === 'valB') APP_STATE.valB = Number(value);
+      const outEl = document.querySelector('[data-type-output]');
+      if (outEl) {
+        outEl.innerHTML = renderTopic2Output();
+      } else {
+        renderTopicStage();
+      }
+    }
+
+    function formatTypedLiteral(type, numVal) {
+      const n = Number.isFinite(numVal) ? numVal : 0;
+      if (type === 'int') return String(Math.trunc(n));
+      if (type === 'double') return Number.isInteger(n) ? `${n}.0` : String(n);
+      if (type === 'bool') return n !== 0 ? 'true' : 'false';
+      if (type === 'char') {
+        const code = Math.max(65, Math.min(90, 65 + Math.abs(Math.trunc(n)) % 26));
+        return `'${String.fromCharCode(code)}'`;
+      }
+      return String(n);
+    }
+
+    function numericValue(type, numVal) {
+      const n = Number.isFinite(numVal) ? numVal : 0;
+      if (type === 'int') return Math.trunc(n);
+      if (type === 'double') return n;
+      if (type === 'bool') return n !== 0 ? 1 : 0;
+      if (type === 'char') return Math.max(65, Math.min(90, 65 + Math.abs(Math.trunc(n)) % 26));
+      return n;
+    }
+
+    function evaluateCppExpr() {
+      const a = numericValue(APP_STATE.typeA, APP_STATE.valA);
+      const b = numericValue(APP_STATE.typeB, APP_STATE.valB);
+      const op = APP_STATE.op;
+      const isDouble = APP_STATE.typeA === 'double' || APP_STATE.typeB === 'double';
+      const isLogical = op === '&&' || op === '||';
+      const isComparison = op === '==' || op === '!=' || op === '<' || op === '>';
+
+      if (op === '/' && b === 0) {
+        return {
+          resultType: isDouble ? 'double' : 'int',
+          resultVal: 'Undefined (Div by 0)',
+          status: 'error',
+          note: `Division by zero is undefined behavior in C++. Guard divisors before dividing.`
+        };
+      }
+
+      if (isLogical) {
+        const res = op === '&&' ? (Boolean(a) && Boolean(b)) : (Boolean(a) || Boolean(b));
+        return {
+          resultType: 'bool',
+          resultVal: res ? 'true (1)' : 'false (0)',
+          status: 'positive',
+          note: `Logical operators convert non-zero operands to true and 0 to false, always yielding a bool.`
+        };
+      }
+
+      if (isComparison) {
+        let res = false;
+        if (op === '==') res = a === b;
+        if (op === '!=') res = a !== b;
+        if (op === '<') res = a < b;
+        if (op === '>') res = a > b;
+        return {
+          resultType: 'bool',
+          resultVal: res ? 'true (1)' : 'false (0)',
+          status: 'positive',
+          note: `Comparison operators return bool. Notice char operands compare via their numeric ASCII code (e.g. 'A' = 65).`
+        };
+      }
+
+      let raw = 0;
+      if (op === '+') raw = a + b;
+      if (op === '-') raw = a - b;
+      if (op === '*') raw = a * b;
+      if (op === '/') raw = isDouble ? (a / b) : Math.trunc(a / b);
+
+      const formatted = isDouble ? Number(raw.toFixed(4)).toString() : String(raw);
+      let note = `Static types determine promotion: mixing double with int promotes the expression to double.`;
+      if (op === '/' && !isDouble) {
+        note = `Integer division: both operands are integral (${APP_STATE.typeA}, ${APP_STATE.typeB}), so C++ truncates ${a} / ${b} to ${formatted}.`;
+      }
+      return {
+        resultType: isDouble ? 'double' : 'int',
+        resultVal: formatted,
+        status: 'positive',
+        note
+      };
+    }
+
+    function renderTopic2Sandbox() {
+      return `
+        <section class="sandbox" aria-label="C++ Static Type and Expression Evaluator">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 02 · Static Typing</span>
+              <h3 class="sandbox-title">Live Type &amp; Operator Evaluator</h3>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-compact btn-secondary" onclick="applyTypePreset('int', 5, '/', 'int', 10)">Preset: int 5 / 10</button>
+              <button type="button" class="btn btn-compact btn-secondary" onclick="applyTypePreset('double', 5, '/', 'int', 10)">Preset: double 5.0 / 10</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="expr-type-a">Operand A Type</label>
+              <select id="expr-type-a" class="field-select" onchange="updateTypeExpr('typeA', this.value)">
+                <option value="int" ${APP_STATE.typeA === 'int' ? 'selected' : ''}>int</option>
+                <option value="double" ${APP_STATE.typeA === 'double' ? 'selected' : ''}>double</option>
+                <option value="char" ${APP_STATE.typeA === 'char' ? 'selected' : ''}>char</option>
+                <option value="bool" ${APP_STATE.typeA === 'bool' ? 'selected' : ''}>bool</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="expr-val-a">Value A (numeric seed)</label>
+              <input id="expr-val-a" type="number" class="field-input" value="${APP_STATE.valA}" min="-100" max="100" step="0.5" oninput="updateTypeExpr('valA', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="expr-op">Operator</label>
+              <select id="expr-op" class="field-select" onchange="updateTypeExpr('op', this.value)">
+                <option value="+" ${APP_STATE.op === '+' ? 'selected' : ''}>+ (Add)</option>
+                <option value="-" ${APP_STATE.op === '-' ? 'selected' : ''}>- (Subtract)</option>
+                <option value="*" ${APP_STATE.op === '*' ? 'selected' : ''}>* (Multiply)</option>
+                <option value="/" ${APP_STATE.op === '/' ? 'selected' : ''}>/ (Divide)</option>
+                <option value="==" ${APP_STATE.op === '==' ? 'selected' : ''}>== (Equal)</option>
+                <option value="!=" ${APP_STATE.op === '!=' ? 'selected' : ''}>!= (Not Equal)</option>
+                <option value="<" ${APP_STATE.op === '<' ? 'selected' : ''}>&lt; (Less Than)</option>
+                <option value=">" ${APP_STATE.op === '>' ? 'selected' : ''}>&gt; (Greater Than)</option>
+                <option value="&&" ${APP_STATE.op === '&&' ? 'selected' : ''}>&amp;&amp; (Logical AND)</option>
+                <option value="||" ${APP_STATE.op === '||' ? 'selected' : ''}>|| (Logical OR)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="expr-type-b">Operand B Type</label>
+              <select id="expr-type-b" class="field-select" onchange="updateTypeExpr('typeB', this.value)">
+                <option value="int" ${APP_STATE.typeB === 'int' ? 'selected' : ''}>int</option>
+                <option value="double" ${APP_STATE.typeB === 'double' ? 'selected' : ''}>double</option>
+                <option value="char" ${APP_STATE.typeB === 'char' ? 'selected' : ''}>char</option>
+                <option value="bool" ${APP_STATE.typeB === 'bool' ? 'selected' : ''}>bool</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="expr-val-b">Value B (numeric seed)</label>
+              <input id="expr-val-b" type="number" class="field-input" value="${APP_STATE.valB}" min="-100" max="100" step="0.5" oninput="updateTypeExpr('valB', this.value)">
+            </div>
+          </div>
+
+          <div class="split-2" data-type-output>
+            ${renderTopic2Output()}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- TOPIC 3 INTERACTIONS ---------------- */
+    function buildFlowTrace() {
+      const N = APP_STATE.loopLimit;
+      const mode = APP_STATE.flowMode;
+      const steps = [];
+
+      if (mode === 'for') {
+        steps.push({ line: 1, globalScale: 2, mainSum: 0, iVal: 'uninit', helperX: '—', out: [] });
+        let sum = 0;
+        for (let i = 1; i <= N; i++) {
+          steps.push({ line: 3, globalScale: 2, mainSum: sum, iVal: i, helperX: '—', out: steps[steps.length - 1].out.slice() });
+          const scaled = i * 2;
+          steps.push({ line: 4, globalScale: 2, mainSum: sum, iVal: i, helperX: i, out: steps[steps.length - 1].out.slice() });
+          sum += scaled;
+          const nextOut = steps[steps.length - 1].out.slice();
+          nextOut.push(`i=${i} -> sum=${sum}`);
+          steps.push({ line: 5, globalScale: 2, mainSum: sum, iVal: i, helperX: 'freed', out: nextOut });
+        }
+        steps.push({ line: 7, globalScale: 2, mainSum: sum, iVal: 'out of scope', helperX: '—', out: steps[steps.length - 1].out.slice() });
+      } else {
+        steps.push({ line: 1, globalScale: 2, mainSum: 0, iVal: 1, helperX: '—', out: [] });
+        let i = 1;
+        let sum = 0;
+        while (i <= N) {
+          steps.push({ line: 3, globalScale: 2, mainSum: sum, iVal: i, helperX: '—', out: steps[steps.length - 1].out.slice() });
+          const add = i % 2 === 0 ? i * 2 : i;
+          steps.push({ line: 4, globalScale: 2, mainSum: sum, iVal: i, helperX: i, out: steps[steps.length - 1].out.slice() });
+          sum += add;
+          i += 1;
+          const nextOut = steps[steps.length - 1].out.slice();
+          nextOut.push(`step -> sum=${sum}, i=${i}`);
+          steps.push({ line: 5, globalScale: 2, mainSum: sum, iVal: i, helperX: 'freed', out: nextOut });
+        }
+        steps.push({ line: 7, globalScale: 2, mainSum: sum, iVal: i, helperX: '—', out: steps[steps.length - 1].out.slice() });
+      }
+      return steps;
+    }
+
+    function setFlowMode(mode) {
+      stopAutoRun();
+      APP_STATE.flowMode = mode;
+      APP_STATE.flowStep = 0;
+      renderTopicStage();
+    }
+    function syncFlowLimitSlider(val) {
+      stopAutoRun();
+      APP_STATE.loopLimit = Math.max(1, Math.min(6, Number(val) || 1));
+      APP_STATE.flowStep = 0;
+      const numEl = document.querySelector('[data-flow-num]');
+      if (numEl) numEl.value = APP_STATE.loopLimit;
+      const backBtn = document.querySelector('[data-flow-step-back]');
+      if (backBtn) backBtn.disabled = true;
+      const fwdBtn = document.querySelector('[data-flow-step-fwd]');
+      if (fwdBtn) fwdBtn.disabled = false;
+      const traceEl = document.querySelector('[data-flow-trace]');
+      if (traceEl) {
+        traceEl.innerHTML = renderTopic3TraceBody();
+      } else {
+        renderTopicStage();
+      }
+    }
+    function syncFlowLimitNumber(val) {
+      stopAutoRun();
+      APP_STATE.loopLimit = Math.max(1, Math.min(6, Number(val) || 1));
+      APP_STATE.flowStep = 0;
+      const sliderEl = document.querySelector('[data-flow-slider]');
+      if (sliderEl) sliderEl.value = APP_STATE.loopLimit;
+      const backBtn = document.querySelector('[data-flow-step-back]');
+      if (backBtn) backBtn.disabled = true;
+      const fwdBtn = document.querySelector('[data-flow-step-fwd]');
+      if (fwdBtn) fwdBtn.disabled = false;
+      const traceEl = document.querySelector('[data-flow-trace]');
+      if (traceEl) {
+        traceEl.innerHTML = renderTopic3TraceBody();
+      } else {
+        renderTopicStage();
+      }
+    }
+    function stepFlow(delta) {
+      stopAutoRun();
+      const trace = buildFlowTrace();
+      APP_STATE.flowStep = Math.max(0, Math.min(trace.length - 1, APP_STATE.flowStep + delta));
+      renderTopicStage();
+    }
+    function resetFlow() {
+      stopAutoRun();
+      APP_STATE.flowStep = 0;
+      renderTopicStage();
+    }
+    function toggleAutoFlow() {
+      if (autoRunTimer !== null) {
+        stopAutoRun();
+        renderTopicStage();
+        return;
+      }
+      const trace = buildFlowTrace();
+      if (APP_STATE.flowStep >= trace.length - 1) APP_STATE.flowStep = 0;
+      autoRunTimer = setInterval(() => {
+        const currentTrace = buildFlowTrace();
+        if (APP_STATE.flowStep < currentTrace.length - 1) {
+          APP_STATE.flowStep += 1;
+          renderTopicStage();
+        } else {
+          stopAutoRun();
+          renderTopicStage();
+        }
+      }, 650);
+      renderTopicStage();
+    }
+
+    function renderTopic3TraceBody() {
+      const trace = buildFlowTrace();
+      const stepIdx = Math.min(APP_STATE.flowStep, trace.length - 1);
+      const cur = trace[stepIdx];
+      const N = APP_STATE.loopLimit;
+
+      const codeLines = APP_STATE.flowMode === 'for'
+        ? [
+            `const int GLOBAL_SCALE = 2;          // Global scope`,
+            `int scaleVal(int x) { return x * GLOBAL_SCALE; }`,
+            `int main() { int sum = 0;            // Local to main()`,
+            `  for (int i = 1; i <= ${N}; i++) {    // i scoped to loop`,
+            `    int v = scaleVal(i);             // Calls function`,
+            `    sum += v; std::cout << sum;      // Accumulate`,
+            `  }`,
+            `  return 0;                          // i is out of scope`,
+            `}`
+          ]
+        : [
+            `const int GLOBAL_SCALE = 2;          // Global scope`,
+            `int adjust(int x) { return (x % 2 == 0) ? x * GLOBAL_SCALE : x; }`,
+            `int main() { int sum = 0, i = 1;     // Local to main()`,
+            `  while (i <= ${N}) {                  // Condition check`,
+            `    int v = adjust(i);               // Branch in helper`,
+            `    sum += v; i++;                   // Update state`,
+            `  }`,
+            `  return 0;                          // Loop exited`,
+            `}`
+          ];
+
+      return `
+        <div class="code-panel">
+          ${codeLines.map((ln, idx) => `
+            <div class="code-line ${idx === cur.line ? 'is-active' : ''}">
+              <span class="code-ln">${idx + 1}</span>
+              <span class="code-txt">${escapeHtml(ln)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display: grid; gap: var(--space-sm);">
+          <table class="carbon-table" aria-label="Variable Scope Inspector">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Scope Frame</th>
+                <th class="num-cell">Current Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">GLOBAL_SCALE</td>
+                <td>Global (Static)</td>
+                <td class="num-cell">${cur.globalScale}</td>
+              </tr>
+              <tr class="${cur.line >= 2 ? 'is-selected' : ''}">
+                <td class="mono">sum</td>
+                <td>main() local</td>
+                <td class="num-cell">${cur.mainSum}</td>
+              </tr>
+              <tr>
+                <td class="mono">i</td>
+                <td>${APP_STATE.flowMode === 'for' ? 'for-loop block' : 'main() local'}</td>
+                <td class="num-cell">${cur.iVal}</td>
+              </tr>
+              <tr class="${cur.helperX !== '—' && cur.helperX !== 'freed' ? 'is-selected' : ''}">
+                <td class="mono">x (param)</td>
+                <td>helper() stack frame</td>
+                <td class="num-cell">${cur.helperX}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="notice">
+            <span class="label">Step ${stepIdx + 1} / ${trace.length} · Console Output (std::cout)</span>
+            <span class="mono" style="font-size: 0.875rem;">${cur.out.length ? cur.out.join(' | ') : '(waiting for loop output)'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopic3Sandbox() {
+      const trace = buildFlowTrace();
+      const stepIdx = Math.min(APP_STATE.flowStep, trace.length - 1);
+      const N = APP_STATE.loopLimit;
+
+      return `
+        <section class="sandbox" aria-label="Control Flow and Scope Execution Tracer">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 03 · Execution &amp; Scope</span>
+              <h3 class="sandbox-title">Step Through Loops, Helper Functions &amp; Stack Frames</h3>
+            </div>
+            <div class="tab-row" role="tablist">
+              <button type="button" class="tab-btn ${APP_STATE.flowMode === 'for' ? 'is-active' : ''}" onclick="setFlowMode('for')">for Loop + Function</button>
+              <button type="button" class="tab-btn ${APP_STATE.flowMode === 'while' ? 'is-active' : ''}" onclick="setFlowMode('while')">while + Conditional</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="flow-limit-slider">Loop Bound (N)</label>
+              <input id="flow-limit-slider" data-flow-slider type="range" class="field-range" min="1" max="6" value="${N}" oninput="syncFlowLimitSlider(this.value)">
+            </div>
+            <div class="field-group" style="min-width: 90px;">
+              <label class="field-label" for="flow-limit-num">N Value</label>
+              <input id="flow-limit-num" data-flow-num type="number" class="field-input" min="1" max="6" value="${N}" oninput="syncFlowLimitNumber(this.value)">
+            </div>
+            <div class="stage-actions">
+              <button type="button" data-flow-step-back class="btn btn-compact btn-secondary" onclick="stepFlow(-1)" ${stepIdx === 0 ? 'disabled' : ''}>Step Back</button>
+              <button type="button" data-flow-step-fwd class="btn btn-compact btn-primary" onclick="stepFlow(1)" ${stepIdx >= trace.length - 1 ? 'disabled' : ''}>Step Forward</button>
+              <button type="button" class="btn btn-compact btn-secondary" onclick="toggleAutoFlow()">${autoRunTimer !== null ? 'Pause' : 'Auto-Step'}</button>
+              <button type="button" class="btn btn-compact btn-ghost" onclick="resetFlow()">Reset</button>
+            </div>
+          </div>
+
+          <div class="split-2" data-flow-trace>
+            ${renderTopic3TraceBody()}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- TOPIC 4 INTERACTIONS ---------------- */
+    function setArchBits(bits) {
+      APP_STATE.archBits = bits;
+      renderTopicStage();
+      saveState();
+    }
+    function ptrAction(action) {
+      if (action === 'assign0') {
+        APP_STATE.isNullPtr = false;
+        APP_STATE.ptrIndex = 0;
+      } else if (action === 'inc') {
+        if (!APP_STATE.isNullPtr && APP_STATE.ptrIndex < 3) APP_STATE.ptrIndex += 1;
+      } else if (action === 'dec') {
+        if (!APP_STATE.isNullPtr && APP_STATE.ptrIndex > 0) APP_STATE.ptrIndex -= 1;
+      } else if (action === 'null') {
+        APP_STATE.isNullPtr = true;
+      } else if (action === 'mutate') {
+        if (!APP_STATE.isNullPtr) {
+          APP_STATE.arrVals[APP_STATE.ptrIndex] += 10;
+        }
+      } else if (action === 'reset') {
+        APP_STATE.arrVals = [10, 20, 30, 40];
+        APP_STATE.ptrIndex = 0;
+        APP_STATE.p2Index = 3;
+        APP_STATE.isNullPtr = false;
+      }
+      renderTopicStage();
+    }
+    function setMemMode(mode) {
+      APP_STATE.memMode = mode;
+      renderTopicStage();
+    }
+
+    function renderTopic4Sandbox() {
+      const baseAddr = 0x1000;
+      const ptrSize = APP_STATE.archBits === 64 ? 8 : 4;
+      const ptrAddrHex = APP_STATE.isNullPtr ? '0x0000 (nullptr)' : `0x${(baseAddr + APP_STATE.ptrIndex * 4).toString(16)}`;
+      const p2AddrHex = `0x${(baseAddr + APP_STATE.p2Index * 4).toString(16)}`;
+      const elemDiff = APP_STATE.isNullPtr ? 'N/A (null)' : (APP_STATE.p2Index - APP_STATE.ptrIndex);
+      const byteDiff = APP_STATE.isNullPtr ? 'N/A' : (elemDiff * 4);
+
+      return `
+        <section class="sandbox" aria-label="Memory Address and Pointer Arithmetic Visualizer">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 04 · Memory &amp; Pointers</span>
+              <h3 class="sandbox-title">Pointer Arithmetic, Dereferencing &amp; Container Safety</h3>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-compact ${APP_STATE.archBits === 64 ? 'btn-primary' : 'btn-secondary'}" onclick="setArchBits(64)">64-bit (8B ptr)</button>
+              <button type="button" class="btn btn-compact ${APP_STATE.archBits === 32 ? 'btn-primary' : 'btn-secondary'}" onclick="setArchBits(32)">32-bit (4B ptr)</button>
+            </div>
+          </div>
+
+          <div class="memory-grid" role="group" aria-label="Contiguous int array in memory">
+            ${APP_STATE.arrVals.map((val, idx) => {
+              const addr = `0x${(baseAddr + idx * 4).toString(16)}`;
+              const isPtrHere = !APP_STATE.isNullPtr && APP_STATE.ptrIndex === idx;
+              const isP2Here = APP_STATE.p2Index === idx;
+              return `
+                <div class="mem-cell ${isPtrHere ? 'is-ptr' : ''} ${isP2Here ? 'is-p2' : ''}">
+                  <span class="mem-addr">${addr} · 4B int</span>
+                  <span class="mem-val">${val}</span>
+                  <span class="mem-idx">arr[${idx}] ${isPtrHere ? '← ptr' : ''} ${isP2Here ? '← p2' : ''}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="control-row">
+            <button type="button" class="btn btn-compact btn-secondary" onclick="ptrAction('assign0')">ptr = arr;</button>
+            <button type="button" class="btn btn-compact btn-secondary" onclick="ptrAction('inc')" ${APP_STATE.isNullPtr || APP_STATE.ptrIndex >= 3 ? 'disabled' : ''}>ptr++; (+4B)</button>
+            <button type="button" class="btn btn-compact btn-secondary" onclick="ptrAction('dec')" ${APP_STATE.isNullPtr || APP_STATE.ptrIndex <= 0 ? 'disabled' : ''}>ptr--; (-4B)</button>
+            <button type="button" class="btn btn-compact btn-primary" onclick="ptrAction('mutate')" ${APP_STATE.isNullPtr ? 'disabled' : ''}>*ptr += 10;</button>
+            <button type="button" class="btn btn-compact btn-danger-ghost" onclick="ptrAction('null')">ptr = nullptr;</button>
+            <button type="button" class="btn btn-compact btn-ghost" onclick="ptrAction('reset')">Reset Array</button>
+          </div>
+
+          <div class="split-2">
+            <table class="carbon-table" aria-label="Pointer Register State">
+              <thead>
+                <tr>
+                  <th>Expression</th>
+                  <th>Meaning</th>
+                  <th class="num-cell">Current Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">sizeof(ptr)</td>
+                  <td>Pointer storage (${APP_STATE.archBits}-bit)</td>
+                  <td class="num-cell">${ptrSize} bytes</td>
+                </tr>
+                <tr class="is-selected">
+                  <td class="mono">ptr</td>
+                  <td>Stored memory address</td>
+                  <td class="num-cell">${ptrAddrHex}</td>
+                </tr>
+                <tr>
+                  <td class="mono">*ptr</td>
+                  <td>Dereferenced int value</td>
+                  <td class="num-cell">${APP_STATE.isNullPtr ? 'Blocked (nullptr!)' : APP_STATE.arrVals[APP_STATE.ptrIndex]}</td>
+                </tr>
+                <tr>
+                  <td class="mono">p2 - ptr</td>
+                  <td>Elements between ${p2AddrHex} &amp; ptr</td>
+                  <td class="num-cell">${elemDiff} (${byteDiff}B)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div>
+              <div class="tab-row" role="tablist">
+                <button type="button" class="tab-btn ${APP_STATE.memMode === 'raw' ? 'is-active' : ''}" onclick="setMemMode('raw')">Manual new / delete</button>
+                <button type="button" class="tab-btn ${APP_STATE.memMode === 'vector' ? 'is-active' : ''}" onclick="setMemMode('vector')">Modern std::vector</button>
+              </div>
+              <div class="code-panel" style="margin-top: var(--space-sm);">
+                ${APP_STATE.memMode === 'raw'
+                  ? `<div class="code-line"><span class="code-ln">1</span><span class="code-txt">int* buf = new int[4]{10, 20, 30, 40};</span></div>
+                     <div class="code-line"><span class="code-ln">2</span><span class="code-txt">// Risk: forgetting delete[] leaks memory;</span></div>
+                     <div class="code-line"><span class="code-ln">3</span><span class="code-txt">delete[] buf; buf = nullptr; // Avoid dangling</span></div>`
+                  : `<div class="code-line is-active"><span class="code-ln">1</span><span class="code-txt">std::vector&lt;int&gt; v = {10, 20, 30, 40};</span></div>
+                     <div class="code-line"><span class="code-ln">2</span><span class="code-txt">// Vector manages heap memory automatically</span></div>
+                     <div class="code-line"><span class="code-ln">3</span><span class="code-txt">// Safely freed when v leaves scope!</span></div>`
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- TOPIC 5 INTERACTIONS ---------------- */
+    function setOopTab(tab) {
+      APP_STATE.oopTab = tab;
+      renderTopicStage();
+    }
+    function testOopAccess(kind) {
+      if (kind === 'privateDirect') {
+        APP_STATE.oopLog = {
+          text: `Compile Error: 'std::string Car::brand' is private within this context. Direct external write blocked by encapsulation.`,
+          status: 'error'
+        };
+      } else if (kind === 'publicSetter') {
+        APP_STATE.carBrand = APP_STATE.carBrand === 'Toyota' ? 'Honda' : 'Toyota';
+        APP_STATE.carYear = APP_STATE.carYear === 2022 ? 2026 : 2022;
+        APP_STATE.oopLog = {
+          text: `Valid Call: myCar.setSpec("${APP_STATE.carBrand}", ${APP_STATE.carYear}); updated private members safely through public interface.`,
+          status: 'positive'
+        };
+      } else if (kind === 'publicDisplay') {
+        APP_STATE.oopLog = {
+          text: `Output: myCar.displayInfo() -> "Brand: ${APP_STATE.carBrand}, Year: ${APP_STATE.carYear}"`,
+          status: 'positive'
+        };
+      }
+      renderTopicStage();
+    }
+    function setPolyDerived(kind) {
+      APP_STATE.polyDerived = kind;
+      renderTopicStage();
+    }
+
+    function renderTopic5Sandbox() {
+      const dispatchOut = APP_STATE.polyDerived === 'ElectricCar'
+        ? `Vehicle* ptr = new ElectricCar(); -> ptr->drive() dispatches via vtable to ElectricCar::drive() ("Silent battery drive").`
+        : `Vehicle* ptr = new Truck(); -> ptr->drive() dispatches via vtable to Truck::drive() ("Heavy diesel torque").`;
+
+      return `
+        <section class="sandbox" aria-label="Object-Oriented Programming Encapsulation and Polymorphism Explorer">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 05 · OOP Mechanics</span>
+              <h3 class="sandbox-title">Encapsulation Gatekeeper &amp; Polymorphism Dispatch</h3>
+            </div>
+            <div class="tab-row" role="tablist">
+              <button type="button" class="tab-btn ${APP_STATE.oopTab === 'encap' ? 'is-active' : ''}" onclick="setOopTab('encap')">Encapsulation &amp; Access</button>
+              <button type="button" class="tab-btn ${APP_STATE.oopTab === 'poly' ? 'is-active' : ''}" onclick="setOopTab('poly')">Compile vs Run-Time Polymorphism</button>
+            </div>
+          </div>
+
+          ${APP_STATE.oopTab === 'encap'
+            ? `<div class="split-2">
+                 <div class="code-panel">
+                   <div class="code-line"><span class="code-ln">1</span><span class="code-txt">class Car {</span></div>
+                   <div class="code-line"><span class="code-ln">2</span><span class="code-txt">private: // Protected from direct access</span></div>
+                   <div class="code-line"><span class="code-ln">3</span><span class="code-txt">  string brand = "${APP_STATE.carBrand}"; int year = ${APP_STATE.carYear};</span></div>
+                   <div class="code-line"><span class="code-ln">4</span><span class="code-txt">public:  // Controlled public interface</span></div>
+                   <div class="code-line"><span class="code-ln">5</span><span class="code-txt">  Car(string b, int y);</span></div>
+                   <div class="code-line"><span class="code-ln">6</span><span class="code-txt">  void setSpec(string b, int y);</span></div>
+                   <div class="code-line"><span class="code-ln">7</span><span class="code-txt">  void displayInfo();</span></div>
+                   <div class="code-line"><span class="code-ln">8</span><span class="code-txt">};</span></div>
+                 </div>
+
+                 <div style="display: grid; gap: var(--space-sm);">
+                   <span class="label">Test Call from main()</span>
+                   <div class="stage-actions">
+                     <button type="button" class="btn btn-compact btn-danger-ghost" onclick="testOopAccess('privateDirect')">myCar.brand = "Ford";</button>
+                     <button type="button" class="btn btn-compact btn-primary" onclick="testOopAccess('publicSetter')">myCar.setSpec(...);</button>
+                     <button type="button" class="btn btn-compact btn-secondary" onclick="testOopAccess('publicDisplay')">myCar.displayInfo();</button>
+                   </div>
+                   <div class="notice ${APP_STATE.oopLog.status === 'error' ? 'is-error' : 'is-positive'}">
+                     <span class="label">${APP_STATE.oopLog.status === 'error' ? 'Compiler Guardrail' : 'Runtime Result'}</span>
+                     <span class="notice-body mono">${escapeHtml(APP_STATE.oopLog.text)}</span>
+                   </div>
+                 </div>
+               </div>`
+            : `<div class="split-2">
+                 <div class="layer" style="background-color: var(--background); border: var(--rule); display: grid; gap: var(--space-sm);">
+                   <span class="label">1. Compile-Time Polymorphism</span>
+                   <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Resolved at compile time via function overloading or operator overloading (such as custom <span class="inline-code">Complex operator+(Complex c)</span>).</p>
+                   <div class="code-panel">
+                     <div class="code-line"><span class="code-ln">1</span><span class="code-txt">int add(int a, int b);</span></div>
+                     <div class="code-line"><span class="code-ln">2</span><span class="code-txt">double add(double a, double b);</span></div>
+                     <div class="code-line is-active"><span class="code-ln">3</span><span class="code-txt">Complex operator+(Complex c);</span></div>
+                   </div>
+                 </div>
+
+                 <div class="layer" style="background-color: var(--background); border: var(--rule); display: grid; gap: var(--space-sm);">
+                   <span class="label">2. Run-Time Polymorphism (virtual)</span>
+                   <div class="stage-actions">
+                     <button type="button" class="btn btn-compact ${APP_STATE.polyDerived === 'ElectricCar' ? 'btn-primary' : 'btn-secondary'}" onclick="setPolyDerived('ElectricCar')">Derived: ElectricCar</button>
+                     <button type="button" class="btn btn-compact ${APP_STATE.polyDerived === 'Truck' ? 'btn-primary' : 'btn-secondary'}" onclick="setPolyDerived('Truck')">Derived: Truck</button>
+                   </div>
+                   <div class="notice is-positive">
+                     <span class="label">Dynamic Binding via Base Pointer</span>
+                     <span class="notice-body mono">${escapeHtml(dispatchOut)}</span>
+                   </div>
+                 </div>
+               </div>`
+          }
+        </section>
+      `;
+    }
+
+    /* ---------------- TOPIC 6 INTERACTIONS ---------------- */
+    function setStlContainer(c) {
+      APP_STATE.stlContainer = c;
+      APP_STATE.stlStep = 0;
+      renderTopicStage();
+      saveState();
+    }
+    function setStlAlgo(a) {
+      APP_STATE.stlAlgo = a;
+      APP_STATE.stlStep = 0;
+      if (a === 'reverse') {
+        APP_STATE.stlValues = [7, 10, 17, 24, 31];
+      }
+      renderTopicStage();
+      saveState();
+    }
+    function setStlTarget(val) {
+      APP_STATE.stlTarget = Number(val) || 0;
+      APP_STATE.stlStep = 0;
+      renderTopicStage();
+    }
+    function setStlCandidate(cand) {
+      APP_STATE.stlConceptCandidate = cand;
+      renderTopicStage();
+    }
+    function stepStl(delta) {
+      const maxSteps = APP_STATE.stlAlgo === 'find'
+        ? APP_STATE.stlValues.length
+        : Math.floor(APP_STATE.stlValues.length / 2);
+
+      if (delta === 0) {
+        APP_STATE.stlStep = 0;
+        APP_STATE.stlValues = [7, 10, 17, 24, 31];
+      } else {
+        APP_STATE.stlStep = Math.max(0, Math.min(maxSteps, APP_STATE.stlStep + delta));
+      }
+      renderTopicStage();
+    }
+
+    function computeReverseArray(base, step) {
+      const arr = base.slice();
+      for (let s = 0; s < step; s++) {
+        const left = s;
+        const right = arr.length - 1 - s;
+        if (left < right) {
+          const tmp = arr[left];
+          arr[left] = arr[right];
+          arr[right] = tmp;
+        }
+      }
+      return arr;
+    }
+
+    function renderTopic6Sandbox() {
+      const base = [7, 10, 17, 24, 31];
+      const iterType = APP_STATE.stlContainer === 'vector'
+        ? 'vector<int>::iterator'
+        : APP_STATE.stlContainer === 'list'
+          ? 'list<int>::iterator'
+          : 'int*';
+
+      let displayVals = base.slice();
+      let statusText = '';
+      let activeLeft = -1;
+      let activeRight = -1;
+      let foundIdx = -1;
+
+      if (APP_STATE.stlAlgo === 'find') {
+        const idx = Math.min(APP_STATE.stlStep, base.length);
+        for (let i = 0; i <= idx && i < base.length; i++) {
+          if (base[i] === APP_STATE.stlTarget) {
+            foundIdx = i;
+            break;
+          }
+        }
+        if (foundIdx !== -1) {
+          activeLeft = foundIdx;
+          statusText = `Match found at index ${foundIdx}: *first == ${APP_STATE.stlTarget}. Loop terminates and returns iterator to element ${foundIdx}.`;
+        } else if (idx >= base.length) {
+          statusText = `first == last (end of range). Target ${APP_STATE.stlTarget} not in [first, last); returns last.`;
+        } else {
+          activeLeft = idx;
+          statusText = `Examining *first (${base[idx]}) != ${APP_STATE.stlTarget}. Next step executes ++first.`;
+        }
+      } else {
+        displayVals = computeReverseArray(base, APP_STATE.stlStep);
+        const maxSwaps = Math.floor(base.length / 2);
+        if (APP_STATE.stlStep === 0) {
+          statusText = `Ready to execute reverse(first, last) over ${base.length} elements.`;
+        } else if (APP_STATE.stlStep <= maxSwaps) {
+          activeLeft = APP_STATE.stlStep - 1;
+          activeRight = base.length - APP_STATE.stlStep;
+          statusText = `Swap pass ${APP_STATE.stlStep}: exchanged elements at positions ${activeLeft} and ${activeRight}.`;
+        }
+      }
+
+      const maxSteps = APP_STATE.stlAlgo === 'find'
+        ? (foundIdx !== -1 ? foundIdx : base.length)
+        : Math.floor(base.length / 2);
+
+      const candOk = APP_STATE.stlConceptCandidate !== 'plain_int';
+
+      return `
+        <section class="sandbox" aria-label="STL Container, Iterator, and Concept Pipeline">
+          <div class="sandbox-head">
+            <div>
+              <span class="label">Interactive Model 06 · Generic STL Pipeline</span>
+              <h3 class="sandbox-title">Decouple Containers from Algorithms via Iterators &amp; Concepts</h3>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-compact ${APP_STATE.stlContainer === 'vector' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlContainer('vector')">std::vector&lt;int&gt;</button>
+              <button type="button" class="btn btn-compact ${APP_STATE.stlContainer === 'list' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlContainer('list')">std::list&lt;int&gt;</button>
+              <button type="button" class="btn btn-compact ${APP_STATE.stlContainer === 'array' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlContainer('array')">int arr[5]</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="stl-algo-select">STL Algorithm</label>
+              <select id="stl-algo-select" class="field-select" onchange="setStlAlgo(this.value)">
+                <option value="find" ${APP_STATE.stlAlgo === 'find' ? 'selected' : ''}>find(first, last, value)</option>
+                <option value="reverse" ${APP_STATE.stlAlgo === 'reverse' ? 'selected' : ''}>reverse(first, last)</option>
+              </select>
+            </div>
+            ${APP_STATE.stlAlgo === 'find'
+              ? `<div class="field-group">
+                   <label class="field-label" for="stl-target-select">Target Value</label>
+                   <select id="stl-target-select" class="field-select" onchange="setStlTarget(this.value)">
+                     <option value="7" ${APP_STATE.stlTarget === 7 ? 'selected' : ''}>7 (Index 0)</option>
+                     <option value="17" ${APP_STATE.stlTarget === 17 ? 'selected' : ''}>17 (Index 2)</option>
+                     <option value="31" ${APP_STATE.stlTarget === 31 ? 'selected' : ''}>31 (Index 4)</option>
+                     <option value="99" ${APP_STATE.stlTarget === 99 ? 'selected' : ''}>99 (Not Found)</option>
+                   </select>
+                 </div>`
+              : ''
+            }
+            <div class="stage-actions">
+              <button type="button" class="btn btn-compact btn-primary" onclick="stepStl(1)" ${APP_STATE.stlStep >= maxSteps ? 'disabled' : ''}>Step Algorithm</button>
+              <button type="button" class="btn btn-compact btn-ghost" onclick="stepStl(0)">Reset</button>
+            </div>
+          </div>
+
+          <div class="stl-cells" role="group" aria-label="Container Elements">
+            ${displayVals.map((v, i) => {
+              const cls = (foundIdx === i) ? 'is-found'
+                : (APP_STATE.stlAlgo === 'reverse' && (i === activeLeft || i === activeRight)) ? 'is-swapped'
+                : (i === activeLeft) ? 'is-current' : '';
+              return `
+                <div class="stl-node ${cls}">
+                  <span class="label">${i === 0 ? 'begin()' : `[${i}]`}</span>
+                  <span class="mono" style="font-size: 1.25rem;">${v}</span>
+                  <span class="label">${foundIdx === i ? 'FOUND' : (i === activeLeft ? 'first' : (i === activeRight ? 'swap' : '&nbsp;'))}</span>
+                </div>
+              `;
+            }).join('')}
+            <div class="stl-node" style="border-style: dashed;">
+              <span class="label">end()</span>
+              <span class="mono" style="font-size: 1rem; color: var(--on-surface-variant);">[last)</span>
+              <span class="label">${APP_STATE.stlAlgo === 'find' && APP_STATE.stlStep >= base.length && foundIdx === -1 ? 'RETURNED' : 'sentinel'}</span>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="notice ${foundIdx !== -1 ? 'is-positive' : ''}">
+              <span class="label">Instantiated Signature: ${escapeHtml(iterType)}</span>
+              <span class="notice-body">${escapeHtml(statusText)}</span>
+            </div>
+
+            <div class="layer" style="background-color: var(--background); border: var(--rule); display: grid; gap: var(--space-sm);">
+              <span class="label">Concept Requirement Check: InputIterator</span>
+              <div class="stage-actions">
+                <button type="button" class="btn btn-compact ${APP_STATE.stlConceptCandidate === 'int_ptr' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlCandidate('int_ptr')">Test Type: int*</button>
+                <button type="button" class="btn btn-compact ${APP_STATE.stlConceptCandidate === 'vec_iter' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlCandidate('vec_iter')">Test Type: vector&lt;int&gt;::iterator</button>
+                <button type="button" class="btn btn-compact ${APP_STATE.stlConceptCandidate === 'plain_int' ? 'btn-primary' : 'btn-secondary'}" onclick="setStlCandidate('plain_int')">Test Type: int</button>
+              </div>
+              <div class="notice ${candOk ? 'is-positive' : 'is-error'}">
+                <span class="notice-title">${candOk ? 'Models InputIterator' : 'Fails InputIterator Concept'}</span>
+                <span class="notice-body">${candOk
+                  ? `Supports equality (first != last), increment (++first), and dereference (*first) required by find().`
+                  : `Plain int supports != and ++, but *first (dereference) makes no sense on an integer—rejected at template instantiation.`
+                }</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSandboxForTopic(topicId) {
+      if (topicId === 'structure') return renderTopic1Sandbox();
+      if (topicId === 'types') return renderTopic2Sandbox();
+      if (topicId === 'control') return renderTopic3Sandbox();
+      if (topicId === 'pointers') return renderTopic4Sandbox();
+      if (topicId === 'oop') return renderTopic5Sandbox();
+      if (topicId === 'stl') return renderTopic6Sandbox();
+      return '';
+    }
+
+    function renderTopicStage() {
+      const stage = document.getElementById('topic-stage');
+      if (!stage) return;
+
+      const idx = APP_STATE.activeTopicIndex;
+      const t = TOPICS[idx];
+      const isReviewed = Boolean(APP_STATE.reviewedTopics[t.id]);
+      const chosenOption = APP_STATE.selectedQuizChoices[t.id];
+      const hasAnswered = chosenOption !== undefined;
+      const isCorrect = hasAnswered && chosenOption === t.quiz.correctIndex;
+
+      stage.innerHTML = `
+        <section class="stage-head">
+          <div class="stage-head-top">
+            <span class="label">Topic ${t.num} of 0${TOPICS.length} · ${t.category}</span>
+            <div class="stage-actions">
+              <span class="tag ${isReviewed ? 'tag-positive' : ''}">${isReviewed ? 'Reviewed' : 'In Walkthrough'}</span>
+              <button type="button" class="btn btn-compact ${isReviewed ? 'btn-secondary' : 'btn-primary'}" onclick="toggleReviewed('${t.id}')">
+                ${isReviewed ? 'Mark Unreviewed' : 'Mark Topic Reviewed'}
+              </button>
+            </div>
+          </div>
+          <h2 class="headline stage-title">${t.title}</h2>
+          <p class="stage-summary">${t.summary}</p>
+        </section>
+
+        <div class="concept-grid">
+          ${t.takeaways.map((tk, i) => `
+            <article class="concept-tile ${i === 0 ? 'is-highlighted' : ''}">
+              <span class="label">${tk.label}</span>
+              <h3>${tk.heading}</h3>
+              <p>${tk.body}</p>
+            </article>
+          `).join('')}
+        </div>
+
+        ${renderSandboxForTopic(t.id)}
+
+        <section class="quiz-panel" aria-label="Concept Check">
+          <div>
+            <span class="label">Concept Check · Topic ${t.num}</span>
+            <h3 style="margin: var(--space-xs) 0 0 0; font-size: 1rem; font-weight: 600;">${t.quiz.question}</h3>
+          </div>
+          <div class="quiz-options">
+            ${t.quiz.options.map((opt, oIdx) => {
+              let cls = '';
+              if (hasAnswered && oIdx === chosenOption) {
+                cls = isCorrect ? 'is-correct' : 'is-wrong';
+              } else if (hasAnswered && oIdx === t.quiz.correctIndex) {
+                cls = 'is-correct';
+              }
+              return `
+                <button type="button" class="quiz-option ${cls}" onclick="answerQuiz('${t.id}', ${oIdx})">
+                  <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">0${oIdx + 1}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${hasAnswered
+            ? `<div class="notice ${isCorrect ? 'is-positive' : 'is-error'}">
+                 <span class="notice-title">${isCorrect ? 'Correct — Topic marked reviewed' : 'Not quite — Review the explanation'}</span>
+                 <span class="notice-body">${t.quiz.explanation}</span>
+               </div>`
+            : ''
+          }
+        </section>
+
+        <nav class="step-footer" aria-label="Topic Step Navigation">
+          <button type="button" class="btn btn-secondary" onclick="selectTopic(${idx - 1})" ${idx === 0 ? 'disabled' : ''}>
+            ← Previous Topic
+          </button>
+          <span class="label">${t.num} / 0${TOPICS.length}</span>
+          <button type="button" class="btn btn-primary" onclick="selectTopic(${idx < TOPICS.length - 1 ? idx + 1 : 0})">
+            ${idx < TOPICS.length - 1 ? `Next: Topic ${TOPICS[idx + 1].num} →` : 'Return to Topic 01 →'}
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderAll() {
+      renderTopicNav();
+      renderTopicStage();
+      updateProgressUI();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.activeTopicIndex === 'number' && saved.activeTopicIndex >= 0 && saved.activeTopicIndex < TOPICS.length) {
+              APP_STATE.activeTopicIndex = saved.activeTopicIndex;
+            }
+            if (saved.reviewedTopics && typeof saved.reviewedTopics === 'object') {
+              APP_STATE.reviewedTopics = saved.reviewedTopics;
+            }
+            if (saved.passedChecks && typeof saved.passedChecks === 'object') {
+              APP_STATE.passedChecks = saved.passedChecks;
+            }
+            if (saved.selectedQuizChoices && typeof saved.selectedQuizChoices === 'object') {
+              APP_STATE.selectedQuizChoices = saved.selectedQuizChoices;
+            }
+            if (typeof saved.milestoneIdx === 'number') APP_STATE.milestoneIdx = saved.milestoneIdx;
+            if (saved.codeStyle === 'classic' || saved.codeStyle === 'modern') APP_STATE.codeStyle = saved.codeStyle;
+            if (saved.archBits === 32 || saved.archBits === 64) APP_STATE.archBits = saved.archBits;
+            if (saved.stlContainer) APP_STATE.stlContainer = saved.stlContainer;
+            if (saved.stlAlgo) APP_STATE.stlAlgo = saved.stlAlgo;
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults if storage unavailable
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
